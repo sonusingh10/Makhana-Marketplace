@@ -38,6 +38,10 @@ Orders record buyer/seller, product, quantity, agreed unit price, total amount, 
 
 Only buyers with completed verified transactions can submit one review per order. Users cannot review themselves. Admins can moderate reviews and manage users, listings, grades, districts, orders, complaints, notifications and settings. Sensitive admin actions require audit records. In-app/email notifications are planned; SMS/WhatsApp are future integrations.
 
+## UI reference direction
+
+The user-provided screenshots are references for marketplace cards, listing creation, buyer RFQs, district prices and future trust/support areas. Use their information hierarchy and workflow cues. Do not reuse their brand, example rates, farmer names, listing counts or verification claims. See `UI_AND_OPEN_SOURCE.md` for detailed design notes.
+
 ## Architecture and technology
 
 Current code uses Next.js 15 App Router, React 19, TypeScript, custom responsive CSS, PostgreSQL, Prisma 6, Zod, bcryptjs, Node crypto, HTTP-only cookies, ESLint 9 and Node tests via tsx. The database/auth foundations exist; database connection, transaction tests and provider integrations remain incomplete. See ADRs and `CURRENT_STATUS.md` for verified implementation state.

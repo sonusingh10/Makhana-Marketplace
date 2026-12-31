@@ -4,7 +4,7 @@
 
 Build a distinctive, trustworthy B2B Makhana marketplace for Bihar. Follow the supplied project brief: light cream and white surfaces, forest and natural greens, soft borders, restrained shadows, rounded controls, clear pricing/stock information, professional typography and responsive desktop/tablet/mobile layouts. Use visual details rooted in Mithila and rural Bihar, while keeping business information easy to scan. Avoid generic storefront patterns.
 
-The brief referenced two UI screenshots, but they are not currently stored in this repository. Add approved screenshots or reference assets to a documented location before asking an agent to match them closely. Do not copy protected artwork or another product’s branded design.
+The user supplied a set of marketplace screenshots as visual/product references in chat. They show: a bulk listing grid with prominent price, grade and stock; a create-listing dialog with grade, dispatch district, quantity, price, description and photo; buyer requirement/RFQ forms; a district price overview and search filters; and future trust/support surfaces. Use these patterns to guide our own Makhana Maketplace screens, while retaining our own brand, data model and visual details. The supplied reference images are not currently committed in the repository; the product description here preserves the useful direction for future agents.
 
 ## Design workflow references
 
@@ -43,3 +43,12 @@ The current app uses custom CSS and has no component library installed. Add depe
 ## Current decision
 
 These repositories are documented as references only. No UI or SEO repository above has been installed as an application dependency. Review compatibility, license, accessibility, maintenance activity and bundle impact when a concrete implementation needs a library.
+
+## Screenshot-derived product guidance
+
+- Marketplace cards should lead with seller asking price, grade, district, available stock and listing freshness. Make details and enquiry actions easy to find. “Ready to dispatch” needs a real seller-provided availability field before we show it.
+- Listing creation should be a focused form for grade, dispatch location, quantity, price, description and images. Keep validation inline and allow cancellation without losing unrelated listing data.
+- Buyer requirement forms should ask for grade/quality, quantity, destination, delivery timeline and requirements. Keep full delivery address private and expose suggested/target rates only to the intended parties.
+- Price pages can use a district summary and filters, but all values must come from our grade-specific active listings or explicitly sourced reference data. Do not copy the screenshot’s example numbers, listing totals, names, verification badges, or historical changes.
+- The screenshots show AI guidance and trust/fraud reporting as later product surfaces. They are not current features. If added, AI keys stay server-side; agricultural guidance needs clear limits and trustworthy sources. Trust reports need a real moderation workflow before any “verified warning” is displayed.
+- Screenshot wording includes another marketplace name and claims such as “GI-tagged”, “verified” and “live”. Do not reuse those claims unless Makhana Maketplace has evidence and the feature is implemented.
