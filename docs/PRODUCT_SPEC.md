@@ -38,6 +38,10 @@ Orders record buyer/seller, product, quantity, agreed unit price, total amount, 
 
 Only buyers with completed verified transactions can submit one review per order. Users cannot review themselves. Admins can moderate reviews and manage users, listings, grades, districts, orders, complaints, notifications and settings. Sensitive admin actions require audit records. In-app/email notifications are planned; SMS/WhatsApp are future integrations.
 
+## Local demo data
+
+Use the opt-in `scripts/seed-demo-listings.ts` script for local UI testing. Demo records are clearly tagged in the database and UI, use fictional seller identities and prices, and must never be shown as real market data. The seed command requires explicit `ENABLE_DEMO_SEED=1` and refuses production mode.
+
 ## UI reference direction
 
 The user-provided screenshots are references for marketplace cards, listing creation, buyer RFQs, district prices and future trust/support areas. Use their information hierarchy and workflow cues. Do not reuse their brand, example rates, farmer names, listing counts or verification claims. See `UI_AND_OPEN_SOURCE.md` for detailed design notes.

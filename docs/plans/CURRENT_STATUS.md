@@ -21,6 +21,7 @@ Phase 2 — seller listings and marketplace discovery.
 ## In progress / limitations
 - Image files use local `.data/listing-images` storage. This is for development only; production needs a persistent object storage provider and migration plan.
 - Marketplace uses a responsive card view only; comparison, favourites and district pages remain future work.
+- Local demo seed provides six fictional listings and three explicitly labeled demo sellers. It requires `ENABLE_DEMO_SEED=1` and is blocked in production.
 - No OTP/contact verification or password reset; verification remains explicitly disabled.
 - Public listing results are capped by page size; pagination is implemented.
 - District remains free text until location catalogue normalization.
@@ -28,7 +29,7 @@ Phase 2 — seller listings and marketplace discovery.
 
 ## Latest verified checks
 - Prisma validation/client generation passed.
-- Applied fifth migration to OrbStack PostgreSQL test DB; Prisma reports schema up to date.
+- Applied sixth migration and seeded 6 demo listings in local OrbStack DB. A separate `makhana_marketplace_test` database is used for integration suite cleanup.
 - Unit tests: 6 passed.
 - Integration suite passed against the local test database, including seller registration/approval, listing create, image upload/read/delete, detail/browse query, price update, non-owner denial and price/stock history.
 - Lint and typecheck passed.
@@ -43,3 +44,9 @@ Branch: main
 
 ## T004/T005 completion update
 Added the local development image storage adapter with MIME/signature checks, a 5 MB limit and five-image listing cap; image files are gitignored. Added public marketplace filters/sorting/pagination and listing details. Migration 5 is applied. Unit, integration, lint, typecheck and production build checks passed.
+
+## Local GUI demo data
+Added a repeatable, opt-in seed command for six fictional seller listings across Bihar districts. Database rows use `isDemo=true`; marketplace cards show a local demo banner and badge. No real farmer names or market data are implied.
+
+## UI demo session
+Created ignored local `.env` for OrbStack database and local listing image directory. Local dev server is running at http://localhost:3001. GET `/api/listings?page=1&pageSize=12` returned six records, all marked `isDemo=true`. The checked-in demo seed can reproduce these records with the documented opt-in command.

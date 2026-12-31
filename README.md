@@ -88,6 +88,7 @@ There is no public admin registration route. The initial administrator can be cr
 | `npm run admin:bootstrap` | Create the first verified admin from one-time environment values; refuses when any admin exists |
 | `npm run db:validate` | Validate Prisma schema |
 | `npm run db:generate` | Generate Prisma client |
+| `ENABLE_DEMO_SEED=1 npm run db:seed:demo` | Add or refresh explicitly fictional local seller/listing records; blocked in production |
 | `npm run db:migrate` | Create/apply local Prisma migration; needs PostgreSQL |
 
 ## Environment variables

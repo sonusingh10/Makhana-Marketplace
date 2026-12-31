@@ -183,6 +183,7 @@ model ProductListing {
   city              String?
   village           String?
   status            ListingStatus            @default(ACTIVE)
+  isDemo            Boolean                  @default(false) @map("is_demo")
   createdAt         DateTime                 @default(now()) @map("created_at")
   updatedAt         DateTime                 @updatedAt @map("updated_at")
   owner             User                     @relation(fields: [ownerId], references: [id], onDelete: Restrict)
