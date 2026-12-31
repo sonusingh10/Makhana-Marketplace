@@ -7,7 +7,7 @@ The supplied brief is the product source. Tasks are sequenced by dependency; com
 | T001 | P0 | Foundation | Next.js TypeScript app, responsive public landing, install/lint/typecheck/build verified | Complete |
 | T002 | P0 | Data/auth design | Prisma schema and ADRs for identity, roles, verification, location; migration strategy documented | Complete |
 | T003 | P0 | Registration/admin verification | Registration/login, server sessions, admin approval/rejection, PostgreSQL rate limits, audit records and guarded bootstrap implemented; live DB integration remains | In progress |
-| T004 | P1 | Listings | Owner-managed listings, grade catalog, images, stock/price history, tests | Planned |
+| T004 | P1 | Listings | Owner-managed create/update/status APIs, seeded grade catalog, price/stock history and tests implemented; image upload/storage remains pending provider decision | In progress |
 | T005 | P1 | Marketplace | Search, filters, district pages, responsive product details | Planned |
 | T006 | P1 | Prices | Grade-separated listing aggregates and clearly sourced historical trends | Planned |
 | T007 | P2 | Buyer tools | Compare, favorites, farmer profiles and verified reviews | Planned |

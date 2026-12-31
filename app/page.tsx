@@ -5,7 +5,7 @@ export default function Home() {
     <main>
       <header className="nav wrap">
         <a className="brand" href="#home" aria-label="Makhana Maketplace home"><span className="brand-mark">M</span><span>Mithila<span className="brand-light"> Makhana</span></span></a>
-        <nav aria-label="Main navigation"><a href="#market">Marketplace</a><a href="#districts">Districts</a><a href="#how">How it works</a></nav>
+        <nav aria-label="Main navigation"><a href="#market">Marketplace</a><a href="#districts">Districts</a><a href="/my-listings">My listings</a></nav>
         <a className="button button-small" href="#join">Join marketplace <span aria-hidden="true">↗</span></a>
       </header>
       <section className="hero wrap" id="home">

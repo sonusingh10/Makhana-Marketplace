@@ -39,7 +39,10 @@ describe('T003 registration and admin workflow integration', { skip: !enabled },
   after(async () => {
     if (server && server.exitCode === null) { server.kill('SIGTERM'); }
     if (db) {
-      if (createdUserIds.length) await db.user.deleteMany({ where: { id: { in: createdUserIds } } });
+      if (createdUserIds.length) {
+        await db.productListing.deleteMany({ where: { ownerId: { in: createdUserIds } } });
+        await db.user.deleteMany({ where: { id: { in: createdUserIds } } });
+      }
       if (adminId) await db.user.delete({ where: { id: adminId } }).catch(() => undefined);
       await db.$disconnect();
     }
@@ -47,9 +50,9 @@ describe('T003 registration and admin workflow integration', { skip: !enabled },
 
   it('registers a buyer, blocks admin creation, approves and rejects pending accounts with audit history', async () => {
     const unique = Date.now();
-    const register = (mobile: string, name: string) => fetch(`${baseUrl}/api/auth/register`, {
+    const register = (mobile: string, name: string, role = 'BUSINESS_BUYER') => fetch(`${baseUrl}/api/auth/register`, {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': `198.51.100.${(unique % 200) + 1}` },
-      body: JSON.stringify({ fullName: name, mobile, email: `${mobile.slice(-4)}-${unique}@example.test`, password: 'valid-integration-password', role: 'BUSINESS_BUYER', businessName: `${name} shop`, district: 'Supaul' }),
+      body: JSON.stringify({ fullName: name, mobile, email: `${mobile.slice(-4)}-${unique}@example.test`, password: 'valid-integration-password', role, businessName: `${name} shop`, district: 'Supaul' }),
     });
     const buyerResponse = await register('+919800000001', 'Buyer One');
     assert.equal(buyerResponse.status, 201);
@@ -86,6 +89,38 @@ describe('T003 registration and admin workflow integration', { skip: !enabled },
     const sessionCookie = login.headers.get('set-cookie')?.split(';')[0];
     assert.ok(sessionCookie);
     assert.equal((await fetch(`${baseUrl}/api/auth/me`, { headers: { cookie: sessionCookie } })).status, 200);
+
+    const sellerResponse = await register('+919800000003', 'Farmer Three', 'FARMER');
+    assert.equal(sellerResponse.status, 201);
+    const seller = (await sellerResponse.json()).user as { id: string };
+    createdUserIds.push(seller.id);
+    const sellerApprove = await fetch(`${baseUrl}/api/admin/registrations/${seller.id}/review`, {
+      method: 'POST', headers: { cookie: adminCookie, 'content-type': 'application/json' }, body: JSON.stringify({ decision: 'approve' }),
+    });
+    assert.equal(sellerApprove.status, 200);
+    const sellerLoginResponse = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: '+919800000003', password: 'valid-integration-password' }),
+    });
+    const sellerCookie = sellerLoginResponse.headers.get('set-cookie')?.split(';')[0];
+    assert.equal(sellerLoginResponse.status, 200);
+    assert.ok(sellerCookie);
+    const grade = await db!.productGrade.findFirstOrThrow({ where: { name: '5 Sutta' } });
+    const listingResponse = await fetch(`${baseUrl}/api/listings`, {
+      method: 'POST', headers: { cookie: sellerCookie, 'content-type': 'application/json' },
+      body: JSON.stringify({ gradeId: grade.id, pricePerKg: 625.5, stockKg: 500, minimumOrderKg: 50, district: 'Supaul', description: 'Clean, dry batch' }),
+    });
+    assert.equal(listingResponse.status, 201);
+    const listing = (await listingResponse.json()).listing as { id: string };
+    const priceUpdate = await fetch(`${baseUrl}/api/listings/${listing.id}`, {
+      method: 'PATCH', headers: { cookie: sellerCookie, 'content-type': 'application/json' }, body: JSON.stringify({ pricePerKg: 640 }),
+    });
+    assert.equal(priceUpdate.status, 200);
+    const deniedListingUpdate = await fetch(`${baseUrl}/api/listings/${listing.id}`, {
+      method: 'PATCH', headers: { cookie: sessionCookie, 'content-type': 'application/json' }, body: JSON.stringify({ pricePerKg: 1 }),
+    });
+    assert.equal(deniedListingUpdate.status, 403);
+    assert.equal(await db!.listingPriceHistory.count({ where: { listingId: listing.id } }), 2);
+    assert.equal(await db!.listingStockHistory.count({ where: { listingId: listing.id } }), 1);
 
     const secondResponse = await register('+919800000002', 'Buyer Two');
     assert.equal(secondResponse.status, 201);
