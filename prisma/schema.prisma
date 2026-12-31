@@ -200,6 +200,8 @@ model ListingImage {
   id        String         @id @default(cuid())
   listingId String         @map("listing_id")
   storageKey String        @map("storage_key")
+  contentType String       @map("content_type")
+  byteSize  Int            @map("byte_size")
   altText   String?        @map("alt_text")
   sortOrder Int            @default(0) @map("sort_order")
   createdAt DateTime       @default(now()) @map("created_at")

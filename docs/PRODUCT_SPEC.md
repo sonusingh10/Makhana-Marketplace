@@ -20,9 +20,9 @@ Registration collects full name, required mobile and email, password, business/f
 
 ## Marketplace and catalogue
 
-Initial product category: Makhana / Fox Nuts / Phool Makhana. Initial grades: 4, 5, 6, 7 and 8 Sutta, plus Other/Custom. Administrators can configure grades. A listing includes product/grade, photos (upload integration pending storage provider), asking price per kg, available stock, minimum order quantity, location, quality/production/packaging description where supplied, verification status and last-updated time. Farmers can update, pause, activate or archive their own listings. Preserve price and stock history.
+Initial product category: Makhana / Fox Nuts / Phool Makhana. Initial grades: 4, 5, 6, 7 and 8 Sutta, plus Other/Custom. Administrators can configure grades. A listing includes product/grade, photos (local development upload is implemented; production storage provider pending), asking price per kg, available stock, minimum order quantity, location, quality/production/packaging description where supplied, verification status and last-updated time. Farmers can update, pause, activate or archive their own listings. Preserve price and stock history.
 
-Browse by product, supplier, district, village and grade. Support filters, sorting, pagination, list/grid views, favourites and side-by-side comparison. District pages begin with Supaul, Saharsa, Madhubani, Darbhanga, Purnia, Katihar, Araria, Sitamarhi and Patna.
+Browse by product, supplier, district, village and grade. Search, district/grade/price/stock filters, sorting, pagination and responsive product detail pages are implemented. List/grid views, favourites and side-by-side comparison remain planned. District pages begin with Supaul, Saharsa, Madhubani, Darbhanga, Purnia, Katihar, Araria, Sitamarhi and Patna.
 
 ## Price transparency
 

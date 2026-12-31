@@ -92,6 +92,8 @@ There is no public admin registration route. The initial administrator can be cr
 
 ## Environment variables
 
+`LISTING_IMAGE_DIR` optionally overrides the local development image directory (default `.data/listing-images`). Local disk image storage is not suitable for ephemeral/serverless production deployments.
+
 See [`.env.example`](.env.example). `DATABASE_URL` is the only current setting. `.env` is ignored by Git. Keep credentials, OTP values and private storage keys out of source control and logs.
 
 ## GitHub repository and Git workflow

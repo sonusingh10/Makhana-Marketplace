@@ -4,6 +4,14 @@ import { getSessionUser } from '@/lib/auth/session';
 import { updateListingSchema } from '@/lib/listings/validation';
 
 const sellerRoles = ['FARMER', 'FPO', 'SUPPLIER'];
+export async function GET(_request: Request, context: { params: Promise<{ listingId: string }> }) {
+  const { listingId } = await context.params;
+  const listing = await db.productListing.findFirst({
+    where: { id: listingId, status: 'ACTIVE', owner: { status: 'VERIFIED' } },
+    include: { grade: { select: { id: true, name: true } }, images: { select: { id: true, altText: true }, orderBy: { sortOrder: 'asc' } }, owner: { select: { id: true, fullName: true, role: true, farmerProfile: { select: { displayName: true } }, businessProfile: { select: { businessName: true } } } } },
+  });
+  return listing ? NextResponse.json({ listing }) : NextResponse.json({ error: 'Listing not found.' }, { status: 404 });
+}
 export async function PATCH(request: Request, context: { params: Promise<{ listingId: string }> }) {
   const user = await getSessionUser();
   if (!user || user.status !== 'VERIFIED' || !sellerRoles.includes(user.role)) return NextResponse.json({ error: 'Verified seller account required.' }, { status: 403 });

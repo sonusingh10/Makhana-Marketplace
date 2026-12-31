@@ -5,6 +5,7 @@ import { createListingSchema } from '@/lib/listings/validation';
 
 const sellerRoles = ['FARMER', 'FPO', 'SUPPLIER'];
 const listingView = {
+  images: { select: { id: true, altText: true }, orderBy: { sortOrder: 'asc' as const } },
   grade: { select: { id: true, name: true } },
   owner: { select: { id: true, fullName: true, role: true, farmerProfile: { select: { displayName: true } }, businessProfile: { select: { businessName: true } } } },
 } as const;
@@ -19,13 +20,38 @@ export async function GET(request: Request) {
   }
   const district = params.get('district');
   const gradeId = params.get('gradeId');
-  const listings = await db.productListing.findMany({
-    where: { status: 'ACTIVE', owner: { status: 'VERIFIED' }, ...(district ? { district: { equals: district, mode: 'insensitive' } } : {}), ...(gradeId ? { gradeId } : {}) },
-    include: listingView,
-    orderBy: { updatedAt: 'desc' },
-    take: 100,
-  });
-  return NextResponse.json({ listings });
+  const query = params.get('q')?.trim();
+  const page = Math.max(1, Number(params.get('page')) || 1);
+  const pageSize = Math.min(24, Math.max(1, Number(params.get('pageSize')) || 12));
+  const minPrice = Number(params.get('minPrice'));
+  const maxPrice = Number(params.get('maxPrice'));
+  const minStock = Number(params.get('minStock'));
+  const allowedSorts = ['newest', 'price_asc', 'price_desc', 'stock_desc'] as const;
+  type Sort = (typeof allowedSorts)[number];
+  const requestedSort = params.get('sort');
+  const sort: Sort = allowedSorts.includes(requestedSort as Sort) ? requestedSort as Sort : 'newest';
+  const where = {
+    status: 'ACTIVE' as const,
+    owner: { status: 'VERIFIED' as const },
+    ...(district ? { district: { equals: district, mode: 'insensitive' as const } } : {}),
+    ...(gradeId ? { gradeId } : {}),
+    ...(Number.isFinite(minPrice) && minPrice > 0 ? { pricePerKg: { gte: minPrice } } : {}),
+    ...(Number.isFinite(maxPrice) && maxPrice > 0 ? { pricePerKg: { ...(Number.isFinite(minPrice) && minPrice > 0 ? { gte: minPrice } : {}), lte: maxPrice } } : {}),
+    ...(Number.isFinite(minStock) && minStock > 0 ? { stockKg: { gte: minStock } } : {}),
+    ...(query ? { OR: [
+      { productName: { contains: query, mode: 'insensitive' as const } },
+      { district: { contains: query, mode: 'insensitive' as const } },
+      { village: { contains: query, mode: 'insensitive' as const } },
+      { owner: { fullName: { contains: query, mode: 'insensitive' as const } } },
+      { grade: { name: { contains: query, mode: 'insensitive' as const } } },
+    ] } : {}),
+  };
+  const orderBy = sort === 'price_asc' ? { pricePerKg: 'asc' as const } : sort === 'price_desc' ? { pricePerKg: 'desc' as const } : sort === 'stock_desc' ? { stockKg: 'desc' as const } : { updatedAt: 'desc' as const };
+  const [listings, total] = await db.$transaction([
+    db.productListing.findMany({ where, include: listingView, orderBy, skip: (page - 1) * pageSize, take: pageSize }),
+    db.productListing.count({ where }),
+  ]);
+  return NextResponse.json({ listings, page, pageSize, total, pageCount: Math.ceil(total / pageSize) });
 }
 
 export async function POST(request: Request) {

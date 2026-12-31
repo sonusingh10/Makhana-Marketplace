@@ -1,11 +1,13 @@
 const districts = ['Supaul', 'Saharsa', 'Madhubani', 'Darbhanga', 'Purnia', 'Katihar'];
 
+import Link from 'next/link';
+
 export default function Home() {
   return (
     <main>
       <header className="nav wrap">
         <a className="brand" href="#home" aria-label="Makhana Maketplace home"><span className="brand-mark">M</span><span>Mithila<span className="brand-light"> Makhana</span></span></a>
-        <nav aria-label="Main navigation"><a href="#market">Marketplace</a><a href="#districts">Districts</a><a href="/my-listings">My listings</a></nav>
+        <nav aria-label="Main navigation"><Link href="/marketplace">Marketplace</Link><a href="#districts">Districts</a><Link href="/my-listings">My listings</Link></nav>
         <a className="button button-small" href="#join">Join marketplace <span aria-hidden="true">↗</span></a>
       </header>
       <section className="hero wrap" id="home">
@@ -13,7 +15,7 @@ export default function Home() {
           <p className="eyebrow"><span className="live-dot" /> Bihar’s Makhana trade, connected</p>
           <h1>Good harvests.<br /><em>Better connections.</em></h1>
           <p className="lede">A trusted place for growers, FPOs and bulk buyers to discover quality Makhana and build business together.</p>
-          <div className="hero-actions"><a className="button" href="#market">Explore the marketplace <span aria-hidden="true">→</span></a><a className="text-link" href="#how">See how it works <span aria-hidden="true">↗</span></a></div>
+          <div className="hero-actions"><Link className="button" href="/marketplace">Explore the marketplace <span aria-hidden="true">→</span></Link><a className="text-link" href="#how">See how it works <span aria-hidden="true">↗</span></a></div>
           <div className="proof"><div className="avatar-stack"><i>✳</i><i>म</i><i>फ</i></div><span>Rooted in Mithila.<br /><b>Ready to grow together.</b></span></div>
         </div>
         <div className="hero-art" role="img" aria-label="Illustration of Makhana plants, a pond and the Bihar landscape">

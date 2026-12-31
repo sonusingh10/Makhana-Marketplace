@@ -111,6 +111,25 @@ describe('T003 registration and admin workflow integration', { skip: !enabled },
     });
     assert.equal(listingResponse.status, 201);
     const listing = (await listingResponse.json()).listing as { id: string };
+    const imageForm = new FormData();
+    imageForm.set('image', new Blob([new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,0])], { type: 'image/png' }), 'sample.png');
+    const imageUpload = await fetch(`${baseUrl}/api/listings/${listing.id}/images`, { method: 'POST', headers: { cookie: sellerCookie }, body: imageForm });
+    assert.equal(imageUpload.status, 201);
+    const image = (await imageUpload.json()).image as { id: string; url: string };
+    const unauthorizedImageDelete = await fetch(`${baseUrl}/api/listings/${listing.id}/images?imageId=${image.id}`, { method: 'DELETE', headers: { cookie: sessionCookie } });
+    assert.equal(unauthorizedImageDelete.status, 403);
+    const imageRead = await fetch(`${baseUrl}${image.url}`);
+    assert.equal(imageRead.status, 200);
+    assert.equal(imageRead.headers.get('content-type'), 'image/png');
+    const publicListing = await fetch(`${baseUrl}/api/listings/${listing.id}`);
+    assert.equal(publicListing.status, 200);
+    assert.equal((await publicListing.json()).listing.images.length, 1);
+    const browse = await fetch(`${baseUrl}/api/listings?page=1&pageSize=1&district=Supaul`);
+    assert.equal(browse.status, 200);
+    assert.ok((await browse.json()).total >= 1);
+    const imageDelete = await fetch(`${baseUrl}/api/listings/${listing.id}/images?imageId=${image.id}`, { method: 'DELETE', headers: { cookie: sellerCookie } });
+    assert.equal(imageDelete.status, 200);
+
     const priceUpdate = await fetch(`${baseUrl}/api/listings/${listing.id}`, {
       method: 'PATCH', headers: { cookie: sellerCookie, 'content-type': 'application/json' }, body: JSON.stringify({ pricePerKg: 640 }),
     });
