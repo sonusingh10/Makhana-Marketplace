@@ -1,6 +1,7 @@
 # Documentation map
 
 - `PRODUCT_SPEC.md`: product goals, users, workflows and business rules.
+- `UI_AND_OPEN_SOURCE.md`: visual direction, design workflow references and optional open-source libraries.
 - `plans/CURRENT_STATUS.md`: verified handoff and next task.
 - `plans/IMPLEMENTATION_PLAN.md`: phased backlog and acceptance criteria.
 - `DECISIONS/`: architecture decision records and trade-offs.

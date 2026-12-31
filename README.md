@@ -121,6 +121,11 @@ No deployment target or external integration provider has been chosen. Deploymen
 - [`AGENTS.md`](AGENTS.md): required instructions for all coding agents.
 - [`CLAUDE.md`](CLAUDE.md): Claude Code entry point.
 - [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md): product requirements and business rules.
+- [`docs/UI_AND_OPEN_SOURCE.md`](docs/UI_AND_OPEN_SOURCE.md): UI direction and open-source project references.
 - [`docs/plans/IMPLEMENTATION_PLAN.md`](docs/plans/IMPLEMENTATION_PLAN.md): milestones and acceptance criteria.
 - [`docs/plans/CURRENT_STATUS.md`](docs/plans/CURRENT_STATUS.md): latest verified handoff and next task.
 - [`docs/DECISIONS/`](docs/DECISIONS/): architecture decision records.
+
+## UI design and open source references
+
+The UI direction and candidate libraries are documented in [`docs/UI_AND_OPEN_SOURCE.md`](docs/UI_AND_OPEN_SOURCE.md). Taste skill, Impeccable and Emil Kowalski’s skills are design/interaction references. shadcn/ui, Radix, Lucide and Recharts are optional candidates for specific needs, not current dependencies. Spec Kit and the SEO repositories are also documented as workflow references. Review current project instructions and licenses before adoption.
