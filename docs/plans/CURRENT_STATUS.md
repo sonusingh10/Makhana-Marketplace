@@ -18,7 +18,7 @@ Phase 1 — registration and admin verification implementation.
 - T003 verification and hardening against a configured PostgreSQL database.
 
 ## Known limitations and unresolved errors
-- No Git repository exists, so there is no branch or commit history.
+- GitHub repository is connected at sonusingh10/Makhana-Marketplace; current branch is main.
 - No PostgreSQL server/connection is configured; migration application and database-backed API workflows are unverified.
 - No rate limiting, password reset, OTP/email verification delivery, audit log model, or admin bootstrap script. First admin must be created by a trusted operator directly in the database with a securely generated password hash.
 - Login currently permits pending accounts and returns their status; marketplace authorization must require VERIFIED status.
@@ -45,4 +45,6 @@ Finish T003 hardening: run migration and endpoint integration tests against conf
 `app/api/auth/*`, `app/api/admin/registrations/*`, `app/register/page.tsx`, `app/login/page.tsx`, `app/admin/registrations/page.tsx`, `app/globals.css`, `lib/db.ts`, `lib/auth/*`, `tests/auth-validation.test.ts`, package manifests, and `README.md`.
 
 ## Git
-No repository initialized; no branch or commit available.
+Remote: origin → https://github.com/sonusingh10/Makhana-Marketplace.git
+Branch: main
+Latest commit: 6ee325a (initial project foundation and registration workflow).
