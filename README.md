@@ -61,7 +61,7 @@ npm install
 cp .env.example .env
 ```
 
-Set `DATABASE_URL` in `.env` to a PostgreSQL database you control. Then run:
+Set `DATABASE_URL` in `.env` to a PostgreSQL database you control. For integration tests, also set `TEST_DATABASE_URL` to a separate disposable database. The test suite deletes its own test users and rate limit rows from that database; never point it at production or a database containing real user data. Then run:
 
 ```sh
 npm run db:validate
@@ -83,7 +83,8 @@ There is no public admin registration route. The initial administrator can be cr
 | `npm run start` | Serve production build |
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Run strict TypeScript check |
-| `npm run test` | Run Node tests through tsx |
+| `npm run test` | Run unit tests through tsx (integration suite skips without its test DB variable) |
+| `npm run test:integration` | Run registration/admin API integration against a dedicated PostgreSQL test database; destructive cleanup runs in that database |
 | `npm run admin:bootstrap` | Create the first verified admin from one-time environment values; refuses when any admin exists |
 | `npm run db:validate` | Validate Prisma schema |
 | `npm run db:generate` | Generate Prisma client |

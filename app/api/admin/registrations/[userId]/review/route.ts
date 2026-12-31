@@ -19,7 +19,7 @@ export async function POST(request: Request, context: { params: Promise<{ userId
         rejectionReason: parsed.data.decision === 'reject' ? (parsed.data.reason || 'Registration was not approved.') : null,
       },
     });
-    if (result !== 1) return 0;
+    if (updated.count !== 1) return 0;
     await tx.auditLog.create({ data: {
       actorId: admin.id,
       targetUserId: userId,
