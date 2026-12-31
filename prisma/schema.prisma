@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  FARMER
+  FPO
+  SUPPLIER
+  BUSINESS_BUYER
+  ADMIN
+}
+
+enum AccountStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  SUSPENDED
+}
+
+model User {
+  id              String        @id @default(cuid())
+  fullName        String        @map("full_name")
+  email           String?       @unique
+  emailVerifiedAt DateTime?     @map("email_verified_at")
+  mobile          String        @unique
+  mobileVerifiedAt DateTime?    @map("mobile_verified_at")
+  passwordHash    String        @map("password_hash")
+  role            UserRole
+  status          AccountStatus @default(PENDING)
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  reviewedAt      DateTime?     @map("reviewed_at")
+  reviewedById    String?       @map("reviewed_by_id")
+  rejectionReason String?       @map("rejection_reason")
+
+  location        Location?
+  farmerProfile   FarmerProfile?
+  businessProfile BusinessProfile?
+  sessions        Session[]
+  documents       VerificationDocument[]
+  reviewedUsers   User[]        @relation("UserReview")
+  reviewer        User?         @relation("UserReview", fields: [reviewedById], references: [id])
+
+  @@index([role, status])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model Location {
+  id        String  @id @default(cuid())
+  userId    String  @unique @map("user_id")
+  state     String  @default("Bihar")
+  district  String
+  city      String?
+  village   String?
+  address   String?
+  isPublic  Boolean @default(false) @map("is_public")
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([district, city, village])
+  @@map("locations")
+}
+
+model FarmerProfile {
+  id                String  @id @default(cuid())
+  userId            String  @unique @map("user_id")
+  displayName       String  @map("display_name")
+  yearsExperience   Int?    @map("years_experience")
+  bio               String?
+  profileImageUrl   String? @map("profile_image_url")
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("farmer_profiles")
+}
+
+model BusinessProfile {
+  id             String  @id @default(cuid())
+  userId         String  @unique @map("user_id")
+  businessName   String  @map("business_name")
+  businessType   String? @map("business_type")
+  contactPerson  String? @map("contact_person")
+  gstin          String?
+  user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("business_profiles")
+}
+
+model VerificationDocument {
+  id             String   @id @default(cuid())
+  userId         String   @map("user_id")
+  storageKey     String   @map("storage_key")
+  documentType   String   @map("document_type")
+  uploadedAt     DateTime @default(now()) @map("uploaded_at")
+  reviewedAt     DateTime? @map("reviewed_at")
+  reviewedById   String?  @map("reviewed_by_id")
+  reviewNote     String?  @map("review_note")
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, uploadedAt])
+  @@map("verification_documents")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique @map("token_hash")
+  userId    String   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@map("sessions")
+}
