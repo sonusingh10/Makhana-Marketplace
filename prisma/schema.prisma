@@ -42,6 +42,8 @@ model User {
   farmerProfile   FarmerProfile?
   businessProfile BusinessProfile?
   sessions        Session[]
+  auditEvents     AuditLog[]   @relation("AuditActor")
+  auditTargets    AuditLog[]   @relation("AuditTarget")
   documents       VerificationDocument[]
   reviewedUsers   User[]        @relation("UserReview")
   reviewer        User?         @relation("UserReview", fields: [reviewedById], references: [id])
@@ -115,4 +117,29 @@ model Session {
 
   @@index([userId, expiresAt])
   @@map("sessions")
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String   @map("actor_id")
+  targetUserId String? @map("target_user_id")
+  action      String
+  metadata    Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+  actor       User     @relation("AuditActor", fields: [actorId], references: [id], onDelete: Restrict)
+  targetUser  User?    @relation("AuditTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt])
+  @@index([targetUserId, createdAt])
+  @@map("audit_logs")
+}
+
+model RateLimitBucket {
+  keyHash   String   @id @map("key_hash")
+  count     Int      @default(0)
+  resetAt   DateTime @map("reset_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([resetAt])
+  @@map("rate_limit_buckets")
 }

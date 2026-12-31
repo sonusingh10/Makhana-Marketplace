@@ -3,10 +3,13 @@ import { hash } from 'bcryptjs';
 import { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 import { registrationSchema } from '@/lib/auth/validation';
+import { consumeRateLimit, requestAddress } from '@/lib/auth/rate-limit';
 
 export const runtime = 'nodejs';
 
 export async function POST(request: Request) {
+  const limiter = await consumeRateLimit(`register:${requestAddress(request)}`, 5, 60 * 60 * 1000);
+  if (!limiter.allowed) return NextResponse.json({ error: 'Too many registration attempts. Try again later.' }, { status: 429, headers: { 'Retry-After': String(limiter.retryAfterSeconds) } });
   const parsed = registrationSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: 'Check the registration details and try again.' }, { status: 400 });
   const input = parsed.data;

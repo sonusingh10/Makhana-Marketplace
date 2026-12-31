@@ -20,7 +20,8 @@ Phase 1 — registration and admin verification implementation.
 ## Known limitations and unresolved errors
 - GitHub repository is connected at sonusingh10/Makhana-Marketplace; current branch is main.
 - No PostgreSQL server/connection is configured; migration application and database-backed API workflows are unverified.
-- No rate limiting, password reset, OTP/email verification delivery, audit log model, or admin bootstrap script. First admin must be created by a trusted operator directly in the database with a securely generated password hash.
+- PostgreSQL-backed fixed-window rate limiting, admin review audit records, and a guarded first-admin bootstrap command are implemented but not exercised against a live database. Expired rate-limit bucket cleanup is not yet scheduled.
+- No password reset or OTP/email verification delivery. First admin bootstrap requires one-time environment values and must be run by a trusted operator.
 - Login currently permits pending accounts and returns their status; marketplace authorization must require VERIFIED status.
 - Provider choices for email, SMS, and object storage remain open.
 - Build warns about workspace root inference due to `/Users/sonusingh/package-lock.json` and reports Next ESLint plugin as undetected; build still succeeds.
@@ -31,23 +32,26 @@ Phase 1 — registration and admin verification implementation.
 - Define admin bootstrap, audit retention, rate limiting, and operational handling before production approvals.
 
 ## Latest verified checks
-- `npm run test`: passed, 3 schema validation tests.
+- `npm run test`: passed, 3 request schema validation tests (no database integration tests).
 - `npm run lint`: passed with no errors.
 - `npm run typecheck`: passed.
 - `npm run build`: passed with existing workspace/ESLint config warnings and initially noted link warnings fixed after this build; rerun still needed.
 - Prisma schema validate/generate passed in T002.
-- Database connection and migration application: not run.
+- Database connection and migration application: not run. Docker CLI is present, but Docker daemon is unavailable in this environment.
 
 ## Exact next task
-Finish T003 hardening: run migration and endpoint integration tests against configured PostgreSQL; add rate limiting and auditable admin review actions; implement a safe first-admin bootstrap procedure. Acceptance: integration tests cover registration/login/status/permissions/approve/reject, no public admin path, successful migration against local PostgreSQL, and all checks pass. OTP/email verification remains explicitly pending until a provider is selected.
+Complete T003 database verification: configure a reachable PostgreSQL database, apply both migrations, then add and run integration tests for registration/login/status/permissions/approve/reject and verify the rate limiter, audit insertion and admin bootstrap. Acceptance: migrations apply cleanly, protected workflows pass, no public admin creation route exists, and all checks pass. OTP/email verification remains pending until a provider is selected.
 
 ## Files changed in the latest task
-`app/api/auth/*`, `app/api/admin/registrations/*`, `app/register/page.tsx`, `app/login/page.tsx`, `app/admin/registrations/page.tsx`, `app/globals.css`, `lib/db.ts`, `lib/auth/*`, `tests/auth-validation.test.ts`, package manifests, and `README.md`.
+`app/api/auth/*`, `app/api/admin/registrations/*`, `app/register/page.tsx`, `app/login/page.tsx`, `app/admin/registrations/page.tsx`, `app/globals.css`, `lib/db.ts`, `lib/auth/*`, `scripts/bootstrap-admin.ts`, `tests/auth-validation.test.ts`, `prisma/schema.prisma`, second migration, package manifests, and `README.md`.
 
 ## Git
 Remote: origin → https://github.com/sonusingh10/Makhana-Marketplace.git
 Branch: main
-Latest commit before this documentation update: 758e05d (project handoff tracked in GitHub).
+Latest commit before this task: 6dd1489 (UI direction and open-source references).
 
 ## Documentation update
 Added full product specification, technology inventory, setup/security status, and GitHub workflow to README and agent docs. Documentation-only change; application checks were not rerun.
+
+## Latest task update
+Added atomic PostgreSQL rate limit buckets for registration/login, audit records for admin approval/rejection, and a one-time guarded admin bootstrap command. `db:validate`, `db:generate`, lint, typecheck, 3 tests and production build passed. The build retains workspace root and ESLint plugin warnings. No live database migration or integration tests were possible because Docker daemon and PostgreSQL are unavailable.

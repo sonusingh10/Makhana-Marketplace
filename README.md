@@ -28,7 +28,7 @@ Implemented in the repository:
 - Admin pending-registration list and approve/reject API/UI with server-side admin role checks.
 - PostgreSQL/Prisma identity schema for users, roles/status, locations, farmer/business profiles, verification document metadata and sessions.
 
-Not implemented yet: active PostgreSQL integration, OTP/email delivery, password reset, rate limiting, audit log records, production admin bootstrap, listings, orders, negotiations and other planned marketplace workflows. The current authentication work must not be treated as production-ready until the remaining security and database validation tasks in `CURRENT_STATUS.md` are complete.
+Not implemented yet: active PostgreSQL integration, OTP/email delivery, password reset, listings, orders, negotiations and other planned marketplace workflows. Login/registration now have PostgreSQL-backed rate limiting, admin review actions write audit records, and a guarded first-admin bootstrap command is available. The database migration and these features have not yet been exercised against a running PostgreSQL instance. The current authentication work must not be treated as production-ready until the remaining security and database validation tasks in `CURRENT_STATUS.md` are complete.
 
 ## Technology
 
@@ -72,7 +72,7 @@ npm run dev
 
 Open <http://localhost:3000>. Registration is at `/register`, sign-in at `/login`, and the administrator registration review screen is at `/admin/registrations` (requires a verified ADMIN session).
 
-There is no public admin registration route. The initial administrator bootstrap procedure is not automated; do not expose this system publicly until an operator-controlled bootstrap process is implemented and reviewed.
+There is no public admin registration route. The initial administrator can be created with `npm run admin:bootstrap` using one-time environment values. This command refuses to proceed if an admin already exists; remove bootstrap values after use. Review it and test against a controlled database before production.
 
 ## Commands
 
@@ -84,6 +84,7 @@ There is no public admin registration route. The initial administrator bootstrap
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Run strict TypeScript check |
 | `npm run test` | Run Node tests through tsx |
+| `npm run admin:bootstrap` | Create the first verified admin from one-time environment values; refuses when any admin exists |
 | `npm run db:validate` | Validate Prisma schema |
 | `npm run db:generate` | Generate Prisma client |
 | `npm run db:migrate` | Create/apply local Prisma migration; needs PostgreSQL |
