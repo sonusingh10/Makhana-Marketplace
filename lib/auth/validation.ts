@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const registrationSchema = z.object({
   fullName: z.string().trim().min(2).max(100),
   mobile: z.string().trim().regex(/^\+?[1-9]\d{9,14}$/),
-  email: z.string().trim().email().max(254).optional().or(z.literal('')),
+  email: z.string().trim().email().max(254),
   password: z.string().min(12).max(128),
   role: z.enum(['FARMER', 'FPO', 'SUPPLIER', 'BUSINESS_BUYER']),
   businessName: z.string().trim().min(2).max(160),

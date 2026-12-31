@@ -59,3 +59,9 @@ Added atomic PostgreSQL rate limit buckets for registration/login, audit records
 
 ## OrbStack database verification
 Started OrbStack and used the existing `api-postgres-1` PostgreSQL 16 container. Created a separate `makhana_marketplace` database, applied both migrations, and ran the opt-in integration suite successfully. The suite uses test-only users and cleanup.
+
+## Latest user requirement
+Require phone and email on registration; accept either for login. OTP sending and mobile/email verification are explicitly disabled for now and must remain off until a later request.
+
+## Latest task validation
+Updated this behavior in validation, registration UI, tests and docs. Unit tests (3), integration test (1), lint, typecheck and production build all passed. Build still reports workspace root and ESLint plugin warnings.

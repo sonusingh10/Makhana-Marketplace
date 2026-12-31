@@ -16,7 +16,7 @@ All access is checked on the server. Public registration cannot create administr
 
 ## Registration and verification
 
-Registration collects full name, mobile, optional email, password, business/farm name, state, district, city/village, address and role. Support mobile OTP and email verification when providers are selected. Accounts have Pending, Verified, Rejected or Suspended status. Administrators approve or reject registrations. Verification must never be shown as complete until actually performed.
+Registration collects full name, required mobile and email, password, business/farm name, state, district, city/village, address and role. For the current release, mobile and email are login identifiers and no OTP or verification messages are sent. Keep verification timestamps unset. Enable mobile OTP and email verification later when providers and flows are selected. Accounts have Pending, Verified, Rejected or Suspended status. Administrators approve or reject registrations. Verification must never be shown as complete until actually performed.
 
 ## Marketplace and catalogue
 

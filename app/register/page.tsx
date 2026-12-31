@@ -26,7 +26,7 @@ export default function RegisterPage() {
     <form onSubmit={submit}>
       <label>Full name<input name="fullName" autoComplete="name" required minLength={2} maxLength={100} /></label>
       <label>Mobile number<input name="mobile" type="tel" autoComplete="tel" placeholder="+91…" required /></label>
-      <label>Email <span>(optional)</span><input name="email" type="email" autoComplete="email" /></label>
+      <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} /><small>Use your mobile number or email address to sign in. Verification codes are currently turned off.</small></label>
       <label>Password<input name="password" type="password" autoComplete="new-password" minLength={12} required /><small>Use at least 12 characters.</small></label>
       <label>Account type<select name="role" required><option value="FARMER">Farmer</option><option value="FPO">FPO / Farmer organisation</option><option value="SUPPLIER">Supplier / Wholesaler</option><option value="BUSINESS_BUYER">Business buyer</option></select></label>
       <label>Farm or business name<input name="businessName" required minLength={2} maxLength={160} /></label>

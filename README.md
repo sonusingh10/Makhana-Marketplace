@@ -28,7 +28,7 @@ Implemented in the repository:
 - Admin pending-registration list and approve/reject API/UI with server-side admin role checks.
 - PostgreSQL/Prisma identity schema for users, roles/status, locations, farmer/business profiles, verification document metadata and sessions.
 
-Not implemented yet: active PostgreSQL integration, OTP/email delivery, password reset, listings, orders, negotiations and other planned marketplace workflows. Login/registration now have PostgreSQL-backed rate limiting, admin review actions write audit records, and a guarded first-admin bootstrap command is available. The database migration and these features have not yet been exercised against a running PostgreSQL instance. The current authentication work must not be treated as production-ready until the remaining security and database validation tasks in `CURRENT_STATUS.md` are complete.
+Not implemented yet: OTP/SMS or email verification delivery, password reset, listings, orders, negotiations and other planned marketplace workflows. Registration requires both mobile and email; users can sign in with either value. No verification messages are sent and verification timestamps remain unset until those features are enabled later. Login/registration now have PostgreSQL-backed rate limiting, admin review actions write audit records, and a guarded first-admin bootstrap command is available. The database migration and these features have not yet been exercised against a running PostgreSQL instance. The current authentication work must not be treated as production-ready until the remaining security and database validation tasks in `CURRENT_STATUS.md` are complete.
 
 ## Technology
 
@@ -112,7 +112,7 @@ Do not rewrite or force-push shared history. Check `git status` before changing 
 
 ## Security and business rules
 
-Authorization must be enforced on the server for every protected action. Public users cannot assign themselves ADMIN. Farmers may only manage their own listings; private addresses/documents and user contact details must not be exposed by default. New accounts start pending. Only admins may approve or reject pending accounts. Do not report email/mobile verification or payment as complete without actual verification. Preserve historical prices and stock when listing workflows are added, and use database transactions for stock reservation and order creation.
+Authorization must be enforced on the server for every protected action. Public users cannot assign themselves ADMIN. Farmers may only manage their own listings; private addresses/documents and user contact details must not be exposed by default. New accounts start pending. Only admins may approve or reject pending accounts. Mobile and email verification are disabled for now; never report them verified. Do not report payment as complete without actual verification. Preserve historical prices and stock when listing workflows are added, and use database transactions for stock reservation and order creation.
 
 ## Deployment
 

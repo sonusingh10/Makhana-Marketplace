@@ -8,8 +8,8 @@ const validRegistration = {
 };
 
 describe('registration validation', () => {
-  it('accepts supported public roles and optional email', () => {
-    assert.equal(registrationSchema.safeParse({ ...validRegistration, email: '' }).success, true);
+  it('requires email and accepts supported public roles', () => {
+    assert.equal(registrationSchema.safeParse({ ...validRegistration, email: undefined }).success, false);
     assert.equal(registrationSchema.safeParse({ ...validRegistration, role: 'BUSINESS_BUYER' }).success, true);
   });
   it('rejects admin role, short passwords, and invalid mobile numbers', () => {
