@@ -47,4 +47,7 @@ Finish T003 hardening: run migration and endpoint integration tests against conf
 ## Git
 Remote: origin → https://github.com/sonusingh10/Makhana-Marketplace.git
 Branch: main
-Latest commit: 6ee325a (initial project foundation and registration workflow).
+Latest commit before this documentation update: 758e05d (project handoff tracked in GitHub).
+
+## Documentation update
+Added full product specification, technology inventory, setup/security status, and GitHub workflow to README and agent docs. Documentation-only change; application checks were not rerun.

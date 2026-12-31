@@ -1,37 +1,126 @@
 # Makhana Maketplace
 
-A B2B marketplace foundation for Makhana/Fox Nut suppliers and buyers in Bihar, under Mithila Makhana Foods. The product name is **Makhana Maketplace**, under Mithila Makhana Foods.
+Makhana Maketplace is a B2B marketplace for the Makhana (fox nut / phool makhana) industry, starting in Bihar, India. It is operated under Mithila Makhana Foods. The platform is intended to connect farmers, Farmer Producer Organisations (FPOs), suppliers and wholesalers with business buyers through verified profiles, product listings, price discovery, enquiries, negotiation and bulk orders.
 
-## Prerequisites
+This repository is the single source of truth for product requirements, architecture decisions, implementation status and code. Read [`AGENTS.md`](AGENTS.md) and [`docs/plans/CURRENT_STATUS.md`](docs/plans/CURRENT_STATUS.md) before starting work.
+
+## Product scope
+
+Planned platform capabilities include:
+
+- Role based accounts for farmers, FPOs, suppliers/wholesalers, business buyers and platform administrators.
+- Account registration, mobile/email verification, profile management and admin approval.
+- Farmer listings with configurable Makhana grades, images, price per kg, stock, minimum order, location and update history.
+- Marketplace discovery with search, district/grade filters, sorting, comparison and supplier profiles.
+- District price views calculated from active listings by grade, with clear distinction between asking prices, reference prices and completed transaction prices. Never invent or mislabel market data.
+- Buyer enquiries, negotiation/counteroffers, RFQs, bulk orders, manual payment records, notifications, reviews and administrator reporting.
+
+Bihar locations are the initial focus: Supaul, Saharsa, Madhubani, Darbhanga, Purnia, Katihar, Araria, Sitamarhi and Patna. The data model should allow expansion across India. The detailed product requirements are in [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md).
+
+## Current implementation
+
+Implemented in the repository:
+
+- Responsive public landing page.
+- Registration page and API with server-side validation. Public registration permits FARMER, FPO, SUPPLIER and BUSINESS_BUYER only; new users are pending review.
+- Login, logout and current-session APIs.
+- Password hashing with bcryptjs and opaque random session tokens stored as SHA-256 hashes. Session cookies are HTTP-only, same-site and secure in production.
+- Admin pending-registration list and approve/reject API/UI with server-side admin role checks.
+- PostgreSQL/Prisma identity schema for users, roles/status, locations, farmer/business profiles, verification document metadata and sessions.
+
+Not implemented yet: active PostgreSQL integration, OTP/email delivery, password reset, rate limiting, audit log records, production admin bootstrap, listings, orders, negotiations and other planned marketplace workflows. The current authentication work must not be treated as production-ready until the remaining security and database validation tasks in `CURRENT_STATUS.md` are complete.
+
+## Technology
+
+| Area | Technology | Use |
+|---|---|---|
+| Web application | Next.js 15 App Router | Pages, server-rendered routes and API route handlers |
+| UI | React 19, CSS, responsive custom styles | Accessible marketplace and account screens |
+| Language | TypeScript, strict mode | Application and server code |
+| Database | PostgreSQL | Planned relational persistence; requires a configured database |
+| ORM/schema | Prisma 6 | Schema validation, client generation and SQL migrations |
+| Validation | Zod | Server-side request validation |
+| Passwords | bcryptjs | One-way password hashing |
+| Sessions | Node crypto + Prisma + Next cookies | Random opaque session token, hashed token storage, expiring HTTP-only cookie |
+| Lint | ESLint 9 with TypeScript and Next rules | Static lint checks |
+| Tests | Node test runner through tsx | Current validation tests; integration coverage is outstanding |
+| Package manager/runtime | npm, Node.js 20+ | Dependency installation and local development |
+
+Planned integrations include a transactional email provider, SMS/OTP provider, private S3-compatible image/document storage and a deployment provider. No vendor has been selected. Do not add credentials to Git.
+
+## Requirements
 
 - Node.js 20 or newer
 - npm
+- PostgreSQL for database-backed registration and authentication (not required for lint/typecheck/schema validation)
 
-## Setup
+## Local setup
 
 ```sh
 npm install
+cp .env.example .env
+```
+
+Set `DATABASE_URL` in `.env` to a PostgreSQL database you control. Then run:
+
+```sh
+npm run db:validate
+npm run db:generate
+npm run db:migrate
 npm run dev
 ```
 
-Open <http://localhost:3000>. `npm run build` creates a production build; `npm run lint` checks ESLint; `npm run typecheck` checks TypeScript.
+Open <http://localhost:3000>. Registration is at `/register`, sign-in at `/login`, and the administrator registration review screen is at `/admin/registrations` (requires a verified ADMIN session).
 
-## Environment
+There is no public admin registration route. The initial administrator bootstrap procedure is not automated; do not expose this system publicly until an operator-controlled bootstrap process is implemented and reviewed.
 
-No environment variables are required for the foundation. Future integrations must be documented in `.env.example`; do not commit secrets.
+## Commands
 
-## Database and auth
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start local development server |
+| `npm run build` | Create production build |
+| `npm run start` | Serve production build |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run strict TypeScript check |
+| `npm run test` | Run Node tests through tsx |
+| `npm run db:validate` | Validate Prisma schema |
+| `npm run db:generate` | Generate Prisma client |
+| `npm run db:migrate` | Create/apply local Prisma migration; needs PostgreSQL |
 
-No database, authentication, or APIs are implemented yet. PostgreSQL and Prisma are planned, subject to ADR-001. Never treat demo data as current market prices.
+## Environment variables
+
+See [`.env.example`](.env.example). `DATABASE_URL` is the only current setting. `.env` is ignored by Git. Keep credentials, OTP values and private storage keys out of source control and logs.
+
+## GitHub repository and Git workflow
+
+Canonical remote: [github.com/sonusingh10/Makhana-Marketplace](https://github.com/sonusingh10/Makhana-Marketplace)
+
+- Local repository remote name: `origin`
+- Main integration branch: `main`
+- Clone: `git clone https://github.com/sonusingh10/Makhana-Marketplace.git`
+- Check current branch and changes: `git status --short --branch`
+- Sync before work: `git pull --ff-only origin main`
+- Commit focused work with a descriptive message, for example `git commit -m "Add listing creation workflow"`.
+- Push the current branch with `git push -u origin <branch>`.
+- Use feature branches for multi-step work; merge to `main` only after review and relevant checks.
+- Never commit `.env`, secrets, generated dependency folders, or local database files.
+
+Do not rewrite or force-push shared history. Check `git status` before changing or committing files so existing work is preserved. Keep this README, `CURRENT_STATUS.md`, the implementation plan and ADRs aligned with code changes.
+
+## Security and business rules
+
+Authorization must be enforced on the server for every protected action. Public users cannot assign themselves ADMIN. Farmers may only manage their own listings; private addresses/documents and user contact details must not be exposed by default. New accounts start pending. Only admins may approve or reject pending accounts. Do not report email/mobile verification or payment as complete without actual verification. Preserve historical prices and stock when listing workflows are added, and use database transactions for stock reservation and order creation.
 
 ## Deployment
 
-No deployment target is selected. Production deployment is out of scope until authentication, persistence, secrets, and operational requirements are decided and implemented. See `docs/plans/IMPLEMENTATION_PLAN.md`.
+No deployment target or external integration provider has been chosen. Deployment instructions will be added after database, secrets, email/SMS, storage, monitoring and operational requirements are decided. See [`docs/plans/IMPLEMENTATION_PLAN.md`](docs/plans/IMPLEMENTATION_PLAN.md).
 
-## Database setup (schema foundation)
+## Project documentation
 
-Copy `.env.example` to `.env` and set `DATABASE_URL` to a PostgreSQL database you control. Run `npm run db:validate` to validate the schema and `npm run db:migrate` to create/apply a local migration. `npm run db:generate` generates the Prisma client. No database connection is required for schema validation; applying migrations requires a reachable PostgreSQL instance. The current schema covers identity, profiles, location, verification document metadata, and sessions only.
-
-## Authentication status
-
-Registration is available at `/register`; sign-in is at `/login`. New accounts are pending until an administrator approves them. Public registration cannot create administrators. The first admin must be bootstrapped by a trusted operator directly in the database with a securely generated password hash; there is intentionally no public admin creation route. OTP/email verification and password reset delivery are not implemented, and verification timestamps remain unset until those workflows exist. Do not use this workflow in production until rate limiting, admin bootstrap procedure, audit logging, provider-backed verification, and database-backed integration tests are in place.
+- [`AGENTS.md`](AGENTS.md): required instructions for all coding agents.
+- [`CLAUDE.md`](CLAUDE.md): Claude Code entry point.
+- [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md): product requirements and business rules.
+- [`docs/plans/IMPLEMENTATION_PLAN.md`](docs/plans/IMPLEMENTATION_PLAN.md): milestones and acceptance criteria.
+- [`docs/plans/CURRENT_STATUS.md`](docs/plans/CURRENT_STATUS.md): latest verified handoff and next task.
+- [`docs/DECISIONS/`](docs/DECISIONS/): architecture decision records.

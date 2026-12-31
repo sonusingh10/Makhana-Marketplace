@@ -14,3 +14,6 @@ Run the relevant checks after changes and record actual results. Add or change t
 
 ## Documentation and handoff
 Update `CURRENT_STATUS.md`, task status, and affected architecture docs at the end of each work session. Record known issues, validation output, changed files, and the exact next task. Keep `CLAUDE.md` as a short pointer to this guide with only Claude-specific notes.
+
+## Git workflow
+Use `origin` at `https://github.com/sonusingh10/Makhana-Marketplace.git`; `main` is the integration branch. Check `git status --short --branch` before edits and commits, sync with `git pull --ff-only origin main`, use focused commits and push your work. Do not force-push shared history. Never commit secrets, `.env`, or generated build artifacts. Update the README and handoff docs when architecture, setup, status, or Git workflow changes.
